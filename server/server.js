@@ -41,15 +41,76 @@ app.post('/api/transcribe', upload.single('audio'), (req, res) => {
     // TODO: OpenAI Whisper transcription
     // TODO: Save to Supabase
 
-    // Stub response
-    const mockTranscription = 'This is a mock transcription from the uploaded audio. Full STT integration coming...';
+const FormData = require('form-data');
+const fetch = require('node-fetch');
 
-    res.json({ 
-      success: true,
-      transcription: mockTranscription,
-      filename: req.file.originalname,
-      duration: 'Unknown' 
-    });
+try {
+      // OpenAI Whisper API
+      const openaiApiKey = process.env.OPENAI_API_KEY;
+      if (!openaiApiKey) {
+        throw new Error('OPENAI_API_KEY not set in server/.env');
+      }
+
+      const formData = new FormData();
+      formData.append('file', req.file.buffer, {
+        filename: req.file.originalname,
+        contentType: req.file.mimetype,
+      });
+      formData.append('model', 'whisper-1');
+      formData.append('response_format', 'json');
+
+      const openaiResponse = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${openaiApiKey}`,
+        },
+        body: formData,
+      });
+
+      if (!openaiResponse.ok) {
+        const errorText = await openaiResponse.text();
+        throw new Error(`OpenAI API error: ${openaiResponse.status} ${errorText}`);
+      }
+
+      const openaiData = await openaiResponse.json();
+      const realTranscription = openaiData.text;
+
+      // Save to Supabase (if configured)
+      const supabase = require('./utils/supabase');
+      const { data, error } = await supabase
+        .from('transcriptions')
+        .insert([{
+          filename: req.file.originalname,
+          audio_url: null, // TODO: upload to storage
+          transcription: realTranscription,
+          duration_seconds: null // TODO: extract
+        }]);
+
+      if (error) {
+        console.warn('Supabase save error:', error.message);
+      } else {
+        console.log('Saved to DB:', data);
+      }
+
+      res.json({ 
+        success: true,
+        transcription: realTranscription,
+        filename: req.file.originalname,
+        duration: 'Detected by AI',
+        db_id: data ? data[0].id : null
+      });
+    } catch (sttError) {
+      console.error('STT processing error:', sttError);
+      // Fallback to mock
+      const mockTranscription = 'STT error (check keys/env). Mock: Audio processed but transcription failed.';
+      res.json({ 
+        success: false,
+        transcription: mockTranscription,
+        filename: req.file.originalname,
+        error: sttError.message,
+        duration: 'Unknown'
+      });
+    }
   } catch (error) {
     console.error('Upload error:', error);
     res.status(500).json({ error: error.message });

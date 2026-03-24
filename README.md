@@ -11,52 +11,54 @@ Record or upload audio, transcribe using OpenAI Whisper API, store/fetch from Su
 
 ## Prerequisites
 1. Node.js 18+
-2. [Supabase Account](https://supabase.com) - Create project, get URL & anon_key. Create table `transcriptions`:
+2. [Supabase Account](https://supabase.com) - Create project, get URL & anon_key. Create table:
    ```sql
    CREATE TABLE transcriptions (
-     id SERIAL PRIMARY KEY,
+     id BIGSERIAL PRIMARY KEY,
+     user_id TEXT DEFAULT 'anonymous',
      audio_url TEXT,
+     filename TEXT,
      transcription TEXT,
+     duration_seconds INTEGER,
+     confidence FLOAT DEFAULT 0,
      created_at TIMESTAMP DEFAULT NOW()
    );
    ```
 3. [OpenAI API Key](https://platform.openai.com/api-keys)
 
-## Setup
-Copy `.env.example` to `.env` in root, server/, client/ and fill values.
+## Local Setup
+1. Copy `.env.example` to `.env` in **root** and **server/**, add your keys.
 
-Root:
-```
-OPENAI_API_KEY=sk-...
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=your-anon-key
-```
+2. **Frontend:**
+   ```
+   cd client
+   npm install
+   npm run dev
+   ```
+   http://localhost:5173
 
-### Backend
-```bash
-cd server
-npm install
-node server.js
-```
-Port: 5000
+3. **Backend:**
+   ```
+   cd server
+   npm install
+   node server.js
+   ```
+   http://localhost:5000/api/health
 
-### Frontend
-```bash
-cd client
-npm install
-npm run dev
-```
-Port: 5173 (proxy backend via vite.config.js)
+## Test Upload
+Frontend upload sends to backend /api/transcribe (stubbed - see console).
 
-## Usage
-- Upload audio file (.mp3, .wav, etc. <25MB)
-- Or record directly in browser
-- View transcription + history
-
-## Development
-- `git add . && git commit -m 'msg'`
-- See TODO.md for plan
+## Next Steps
+- Day 3: Supabase integration
+- Day 4: OpenAI Whisper API
+- Day 5: Frontend recording + API calls
+- See TODO.md
 
 ## Deployment
-TBD (Vercel frontend, Render backend)
+- Frontend: Vercel/Netlify
+- Backend: Render/Vercel
+- DB: Supabase
+
+## License
+MIT
 
