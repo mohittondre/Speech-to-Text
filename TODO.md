@@ -5,10 +5,10 @@
 ### Day 1: Initial Setup
 - [x] Create root files (README.md, .env.example, .gitignore, TODO.md)
 - [x] Create project structure (client/, server/)
-- [ ] Set up React app using Vite: `cd client && npm create vite@latest . -- --template react`
-- [ ] Install React deps: `cd client && npm install`
-- [ ] Init Tailwind: `cd client && npm install -D tailwindcss postcss autoprefixer && npx tailwindcss init -p`
-- [ ] Configure Tailwind & test
+- [x] Set up React app using Vite: `cd client && npm create vite@latest . -- --template react`
+- [x] Install React deps: `cd client && npm install`
+- [x] Init Tailwind: `cd client && npm install -D tailwindcss postcss autoprefixer && npx tailwindcss init -p`
+- [x] Configure Tailwind & test
 - [x] Initialize Git: `git init`
 - [ ] Initial commit
 
